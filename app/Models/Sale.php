@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Sale extends Model
 
 {
-    protected $fillable = ['total', 'mode_paiement', 'subscription_id'];
+    protected $fillable = ['total', 'mode_paiement', 'subscription_id', 'status'];
 
     public function products() {
     return $this->belongsToMany(Product::class)->withPivot('quantite','prix');

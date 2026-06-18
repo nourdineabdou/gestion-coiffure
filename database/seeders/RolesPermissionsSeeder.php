@@ -42,25 +42,21 @@ class RolesPermissionsSeeder extends Seeder
             [
                 'name' => 'Pack Basique',
                 'amount' => 5000,
-                'duration_days' => 30,
                 'is_active' => true,
             ],
             [
                 'name' => 'Pack Premium',
                 'amount' => 10000,
-                'duration_days' => 30,
                 'is_active' => true,
             ],
             [
                 'name' => 'Pack VIP',
                 'amount' => 20000,
-                'duration_days' => 30,
                 'is_active' => true,
             ],
             [
                 'name' => 'Pack Annuel',
                 'amount' => 100000,
-                'duration_days' => 365,
                 'is_active' => true,
             ]
         ];

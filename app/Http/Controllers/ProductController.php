@@ -8,10 +8,14 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $products = Product::orderBy('nom')->paginate(20);
-        return view('products.index', compact('products'));
+        $search = $request->input('search', '');
+        $products = Product::orderBy('nom')
+            ->when($search, fn($q) => $q->where('nom', 'like', '%' . $search . '%'))
+            ->paginate(10)
+            ->withQueryString();
+        return view('products.index', compact('products', 'search'));
     }
 
     public function create()
@@ -26,6 +30,8 @@ class ProductController extends Controller
             'prix' => 'required|numeric|min:0',
             'stock' => 'nullable|integer|min:0',
         ]);
+        $data['stock'] = $data['stock'] ?? 0;
+        $data['use_for_service'] = $request->boolean('use_for_service');
         if ($request->hasFile('photo')) {
             $path = $request->file('photo')->store('products', 'public');
             $data['photo'] = $path;
@@ -46,6 +52,7 @@ class ProductController extends Controller
             'nom' => 'required|string|max:255',
             'prix' => 'required|numeric|min:0',
         ]);
+        $data['use_for_service'] = $request->boolean('use_for_service');
         // Do not allow manual stock modification here; stock is managed by movements/sales
         if ($request->hasFile('photo')) {
             // remove old photo if exists
@@ -78,7 +85,7 @@ class ProductController extends Controller
         $page = max(1, (int) $request->query('page', 1));
         $perPage = 20;
 
-        $query = Product::query();
+        $query = Product::where('use_for_service', false);
         if ($q !== '') {
             $query->where('nom', 'like', "%{$q}%");
         }

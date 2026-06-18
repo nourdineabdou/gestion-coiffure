@@ -34,7 +34,7 @@ Route::post('password/reset', [PasswordResetController::class, 'reset'])->name('
 
 // POS interface (GET)
 Route::get('/pos', function(){
-    $products = Product::orderBy('nom')->get();
+    $products = Product::where('use_for_service', false)->orderBy('nom')->get();
     $services = Service::orderBy('nom')->get();
     return view('pos', compact('products','services'));
 });
@@ -86,6 +86,21 @@ Route::middleware('auth')->group(function(){
     Route::resource('movements', MovementController::class)->only(['index','store','destroy']);
 });
 
+// Rendez-vous
+use App\Http\Controllers\AppointmentController;
+Route::middleware('auth')->group(function(){
+    Route::resource('appointments', AppointmentController::class)->only(['index','store','destroy']);
+    Route::post('appointments/{appointment}/pay', [AppointmentController::class, 'pay'])->name('appointments.pay');
+    Route::get('appointments/{appointment}/ticket', [AppointmentController::class, 'ticket'])->name('appointments.ticket');
+    Route::post('appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
+});
+
+// Sales report
+use App\Http\Controllers\SalesReportController;
+Route::middleware(['auth', 'can:rapport_ventes.voir'])->group(function(){
+    Route::get('/sales/report', [SalesReportController::class, 'index'])->name('sales.report');
+});
+
 // Profile
 Route::get('/profile', [AccountUserController::class, 'profile'])->name('profile')->middleware('auth');
 // session check for client-side polling
@@ -98,6 +113,22 @@ Route::middleware('auth')->group(function(){
     Route::post('/alerts/threshold', [StockAlertController::class, 'updateThreshold'])->name('alerts.threshold');
     Route::post('/alerts/scan', [StockAlertController::class, 'scan'])->name('alerts.scan');
     Route::post('/alerts/{alert}/ack', [StockAlertController::class, 'acknowledge'])->name('alerts.ack');
+});
+
+// Consumptions (usage service)
+use App\Http\Controllers\ConsumptionController;
+Route::middleware(['auth', 'can:consommation.saisir'])->group(function () {
+    Route::get('/consumptions', [ConsumptionController::class, 'index'])->name('consumptions.index');
+    Route::post('/consumptions', [ConsumptionController::class, 'store'])->name('consumptions.store');
+});
+
+// Cancellations
+use App\Http\Controllers\CancellationController;
+Route::middleware('auth')->group(function () {
+    Route::get('/cancellations', [CancellationController::class, 'index'])->name('cancellations.index')->middleware('can:annulations.voir');
+    Route::post('/cancellations', [CancellationController::class, 'store'])->name('cancellations.store')->middleware('can:annulations.demander');
+    Route::patch('/cancellations/{cancellation}/approve', [CancellationController::class, 'approve'])->name('cancellations.approve')->middleware('can:annulations.valider');
+    Route::patch('/cancellations/{cancellation}/reject', [CancellationController::class, 'reject'])->name('cancellations.reject')->middleware('can:annulations.valider');
 });
 
 // Packs & Subscriptions

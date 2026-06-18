@@ -23,13 +23,13 @@ class DatabaseSeeder extends Seeder
         // ]);
 
         $this->call([
-            //ActionsSeeder::class,
-            //RolesPermissionsSeeder::class,
+            ActionsSeeder::class,
+            RolesPermissionsSeeder::class,
             PackPermissionSeeder::class,
-            //AdminSeeder::class,
-            //MovementPermissionSeeder::class,
-            //ProductSeeder::class,
-            //ServiceSeeder::class,
+            AdminSeeder::class,
+            MovementPermissionSeeder::class,
+            ProductSeeder::class,
+            ServiceSeeder::class,
         ]);
     }
 }

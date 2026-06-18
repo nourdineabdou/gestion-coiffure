@@ -33,6 +33,10 @@ class ActionsSeeder extends Seeder
         Permission::firstOrCreate(['name' => 'tableau_de_bord.voir']);
         $allPermissions[] = 'tableau_de_bord.voir';
 
+        // Permission rapport des ventes
+        Permission::firstOrCreate(['name' => 'rapport_ventes.voir']);
+        $allPermissions[] = 'rapport_ventes.voir';
+
         // Utilisateurs : admin gère tous les utilisateurs ; le rôle 'caisse' a des permissions limitées sur son propre compte
         Permission::firstOrCreate(['name' => 'utilisateurs.gerer']);
         Permission::firstOrCreate(['name' => 'utilisateurs.voir.tous']);
@@ -56,9 +60,11 @@ class ActionsSeeder extends Seeder
         // Admin: everything
         $admin->givePermissionTo($allPermissions);
 
-        // Caisse : permissions limitées - ventes, tableau et actions sur son propre compte
+        // Caisse : permissions limitées - ventes, mouvements (créer uniquement), tableau et actions sur son propre compte
         $caissePerms = [
             'ventes.voir','ventes.creer','ventes.modifier', 'tableau_de_bord.voir',
+            'rapport_ventes.voir',
+            'mouvements.voir','mouvements.creer',
             'utilisateurs.voir.soi','utilisateurs.editer.soi','utilisateurs.reinitialiser.soi'
         ];
         $caisse->givePermissionTo($caissePerms);

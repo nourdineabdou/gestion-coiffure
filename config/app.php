@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'phone' => env('APP_PHONE', '31131211'),
+
+    'address' => env('APP_ADDRESS', 'Nouakchott'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

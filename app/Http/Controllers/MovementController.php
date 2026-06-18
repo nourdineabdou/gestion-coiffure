@@ -39,7 +39,7 @@ class MovementController extends Controller
 
     public function store(Request $request)
     {
-        $this->authorize('mouvements.creer', Movement::class);
+        abort_unless(auth()->user()?->can('mouvements.creer'), 403, 'Action non autorisée.');
 
         $request->validate([
             'product_id' => 'required|exists:products,id',
@@ -71,7 +71,7 @@ class MovementController extends Controller
 
     public function destroy(Movement $movement)
     {
-        $this->authorize('mouvements.supprimer', $movement);
+        abort_unless(auth()->user()?->can('mouvements.supprimer'), 403, 'Action non autorisée.');
 
         // Optionnel: ajuster le stock inverse
         $product = $movement->product;

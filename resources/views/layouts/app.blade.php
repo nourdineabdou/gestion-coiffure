@@ -68,6 +68,28 @@
                 </li>
                 @endcan
                 <li class="nav-item mb-2">
+                    @php
+                        $rdvOverdue = \App\Models\Appointment::where('statut_paiement','en_attente')
+                            ->where('statut','en_attente')
+                            ->get()->filter(fn($a) => $a->isOverdue())->count();
+                        $rdvSoon = \App\Models\Appointment::where('statut_paiement','en_attente')
+                            ->where('statut','en_attente')
+                            ->where('date', now()->toDateString())
+                            ->get()->filter(fn($a) => $a->isSoon())->count();
+                    @endphp
+                    <a class="nav-link d-flex align-items-center {{ request()->is('appointments*') ? 'active' : '' }}" href="{{ route('appointments.index') }}">
+                        <span class="icon d-flex align-items-center justify-content-center me-2"><i class="fa-solid fa-calendar-check"></i></span>
+                        <span>
+                            Rendez-vous
+                            @if($rdvOverdue > 0)
+                                <span class="badge bg-danger ms-1">{{ $rdvOverdue }}</span>
+                            @elseif($rdvSoon > 0)
+                                <span class="badge bg-warning text-dark ms-1">{{ $rdvSoon }}</span>
+                            @endif
+                        </span>
+                    </a>
+                </li>
+                <li class="nav-item mb-2">
                     @can('produits.voir')
                     <a class="nav-link d-flex align-items-center {{ request()->is('products*') ? 'active' : '' }}" href="{{ route('products.index') }}">
                         <span class="icon d-flex align-items-center justify-content-center me-2"><i class="fa-solid fa-box-open"></i></span>
@@ -81,6 +103,35 @@
                         <span class="icon d-flex align-items-center justify-content-center me-2"><i class="fa-solid fa-receipt"></i></span>
                         <span>Ventes</span>
                     </a>
+                </li>
+                <li class="nav-item mb-2">
+                    @can('rapport_ventes.voir')
+                    <a class="nav-link d-flex align-items-center {{ request()->is('sales/report') ? 'active' : '' }}" href="{{ route('sales.report') }}">
+                        <span class="icon d-flex align-items-center justify-content-center me-2"><i class="fa-solid fa-chart-bar"></i></span>
+                        <span>Rapport ventes</span>
+                    </a>
+                    @endcan
+                </li>
+                <li class="nav-item mb-2">
+                    @can('annulations.voir')
+                    @php
+                        $pendingCancels = \App\Models\CancellationRequest::where('status','pending')
+                            ->when(!auth()->user()->hasRole('admin'), fn($q) => $q->where('requested_by', auth()->id()))
+                            ->count();
+                    @endphp
+                    <a class="nav-link d-flex align-items-center {{ request()->is('cancellations*') ? 'active' : '' }}" href="{{ route('cancellations.index') }}">
+                        <span class="icon d-flex align-items-center justify-content-center me-2"><i class="fa-solid fa-ban"></i></span>
+                        <span>Annulations @if($pendingCancels > 0)<span class="badge bg-danger ms-1">{{ $pendingCancels }}</span>@endif</span>
+                    </a>
+                    @endcan
+                </li>
+                <li class="nav-item mb-2">
+                    @can('consommation.saisir')
+                    <a class="nav-link d-flex align-items-center {{ request()->is('consumptions*') ? 'active' : '' }}" href="{{ route('consumptions.index') }}">
+                        <span class="icon d-flex align-items-center justify-content-center me-2"><i class="fa-solid fa-flask"></i></span>
+                        <span>Consommation service</span>
+                    </a>
+                    @endcan
                 </li>
                 @endcan
                 <li class="nav-item mb-2">

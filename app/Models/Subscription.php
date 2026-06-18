@@ -11,7 +11,8 @@ class Subscription extends Model
         'name',
         'pack_id',
         'start_date',
-        'end_date'
+        'end_date',
+        'status',
     ];
 
     public function pack()
