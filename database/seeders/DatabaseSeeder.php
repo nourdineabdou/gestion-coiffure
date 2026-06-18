@@ -28,6 +28,9 @@ class DatabaseSeeder extends Seeder
             PackPermissionSeeder::class,
             AdminSeeder::class,
             MovementPermissionSeeder::class,
+            ReportPermissionSeeder::class,
+            CancellationPermissionSeeder::class,
+            ConsumptionPermissionSeeder::class,
             ProductSeeder::class,
             ServiceSeeder::class,
         ]);

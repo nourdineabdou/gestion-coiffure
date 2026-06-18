@@ -49,8 +49,8 @@
                         <input type="hidden" name="products[${pidx}][id]" value="${p.id}">
                         <input type="hidden" name="products[${pidx}][nom]" value="${p.nom}">
                     </td>
-                    <td class="text-end"><span class="item-price">${parseFloat(p.prix).toFixed(2)}</span>
-                        <input type="hidden" name="products[${pidx}][prix]" value="${parseFloat(p.prix).toFixed(2)}">
+                    <td class="text-end">
+                        <input type="number" step="0.01" name="products[${pidx}][prix]" class="form-control form-control-sm item-price-edit" value="${parseFloat(p.prix).toFixed(2)}" style="width:100px;margin-left:auto">
                     </td>
                     <td class="text-end"><input type="number" name="products[${pidx}][qty]" class="form-control form-control-sm item-qty" value="${p.qty}" min="1" max="${p.stock}" style="width:90px;margin-left:auto"></td>
                     <td class="text-end"><span class="item-subtotal">${subtotal}</span></td>
@@ -68,8 +68,8 @@
                         <input type="hidden" name="services[${sidx}][id]" value="${s.id}">
                         <input type="hidden" name="services[${sidx}][nom]" value="${s.nom}">
                     </td>
-                        <td class="text-end service-price">${parseFloat(s.prix).toFixed(2)}
-                            <input type="hidden" name="services[${sidx}][prix]" value="${parseFloat(s.prix).toFixed(2)}">
+                    <td class="text-end">
+                        <input type="number" step="0.01" name="services[${sidx}][prix]" class="form-control form-control-sm service-price-edit" value="${parseFloat(s.prix).toFixed(2)}" style="width:100px;margin-left:auto">
                     </td>
                     <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger btn-remove-service">Retirer</button></td>
                 </tr>`);
@@ -309,7 +309,7 @@
     $productQty.on('input', updateProductPreview);
     $serviceSelect.on('change', updateServicePreview);
 
-    // delegate qty change and remove
+    // delegate qty change and price change for products
     $productsTableBody.on('input', '.item-qty', function(){
         const $row = $(this).closest('tr');
         const idx = $row.index();
@@ -320,9 +320,38 @@
         if(cart.products[idx]){ cart.products[idx].qty = q; saveCart(); renderTables(); }
     });
 
+    $productsTableBody.on('input', '.item-price-edit', function(){
+        const $row = $(this).closest('tr');
+        const idx = $row.index();
+        let p = parseFloat($(this).val().replace(',', '.')) || 0;
+        if(p < 0) p = 0;
+        if(cart.products[idx]){
+            cart.products[idx].prix = p;
+            saveCart();
+            // Update subtotal only without redrawing whole table
+            const qty = parseInt(cart.products[idx].qty) || 1;
+            const subtotal = (p * qty).toFixed(2);
+            $row.find('.item-subtotal').text(subtotal);
+            updateTotals();
+        }
+    });
+
     $productsTableBody.on('click', '.btn-remove', function(){
         const idx = $(this).closest('tr').index();
         cart.products.splice(idx,1); saveCart(); renderTables();
+    });
+
+    $servicesTableBody.on('input', '.service-price-edit', function(){
+        const $row = $(this).closest('tr');
+        const idx = $row.index();
+        let p = parseFloat($(this).val().replace(',', '.')) || 0;
+        if(p < 0) p = 0;
+        if(cart.services[idx]){
+            cart.services[idx].prix = p;
+            saveCart();
+            // Just update totals without redrawing whole table
+            updateTotals();
+        }
     });
 
     $servicesTableBody.on('click', '.btn-remove-service', function(){

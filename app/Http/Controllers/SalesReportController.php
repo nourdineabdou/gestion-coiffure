@@ -20,6 +20,7 @@ class SalesReportController extends Controller
                 ->join('sales as s', 's.id', '=', 'ps.sale_id')
                 ->join('products as p', 'p.id', '=', 'ps.product_id')
                 ->whereDate('s.created_at', $date)
+                ->where('s.status', 'active')
                 ->select(
                     'p.nom as nom',
                     DB::raw('SUM(ps.quantite) as total_qty'),
@@ -36,6 +37,7 @@ class SalesReportController extends Controller
                 ->join('sales as s', 's.id', '=', 'ss.sale_id')
                 ->join('services as sv', 'sv.id', '=', 'ss.service_id')
                 ->whereDate('s.created_at', $date)
+                ->where('s.status', 'active')
                 ->select(
                     'sv.nom as nom',
                     DB::raw('COUNT(ss.id) as total_qty'),

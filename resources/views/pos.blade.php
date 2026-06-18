@@ -133,7 +133,7 @@
                                 <thead>
                                     <tr>
                                         <th>Nom</th>
-                                        <th>Prix</th>
+                                        <th class="text-end">Prix (éditable)</th>
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -222,9 +222,9 @@
                                     <thead>
                                         <tr>
                                             <th>Nom</th>
-                                            <th>Prix</th>
-                                            <th>Qté</th>
-                                            <th>Sous-total</th>
+                                            <th class="text-end">Prix (éditable)</th>
+                                            <th class="text-end">Qté</th>
+                                            <th class="text-end">Sous-total</th>
                                             <th></th>
                                         </tr>
                                     </thead>

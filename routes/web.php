@@ -13,6 +13,10 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\AccountUserController;
 use App\Http\Controllers\MovementController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ProductController as PC;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 Route::get('/', function () {
     if (auth()->check()) {
@@ -26,7 +30,6 @@ Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login')->m
 Route::post('/login', [AuthController::class, 'login'])->name('login.attempt')->middleware('guest');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 // Password reset
-use App\Http\Controllers\PasswordResetController;
 Route::get('password/reset', [PasswordResetController::class, 'showLinkRequestForm'])->name('password.request')->middleware('guest');
 Route::post('password/email', [PasswordResetController::class, 'sendResetLinkEmail'])->name('password.email')->middleware('guest');
 Route::get('password/reset/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset')->middleware('guest');
@@ -40,8 +43,52 @@ Route::get('/pos', function(){
 });
 
 // AJAX search endpoint for products used by POS autocomplete
-use App\Http\Controllers\ProductController as PC;
 Route::get('/api/products', [PC::class, 'search'])->name('api.products');
+
+// Route temporaire pour corriger les permissions (à supprimer après)
+Route::get('/fix-permissions', function() {
+    if (!auth()->check() || !auth()->user()->hasRole('admin')) {
+        return 'Non autorisé';
+    }
+
+    // Créer les permissions manquantes
+    $permissions = [
+        'rapport_ventes.voir',
+        'annulations.voir',
+        'annulations.demander',
+        'annulations.valider',
+        'consommation.saisir',
+    ];
+
+    foreach ($permissions as $perm) {
+        Permission::firstOrCreate(['name' => $perm]);
+    }
+
+    // Obtenir le rôle admin et lui donner toutes les permissions
+    $admin = Role::where('name', 'admin')->first();
+    if ($admin) {
+        $allPerms = Permission::all();
+        $admin->syncPermissions($allPerms);
+    }
+
+    // Assigner les permissions au rôle caisse
+    $caisse = Role::where('name', 'caisse')->first();
+    if ($caisse) {
+        $caissePerms = [
+            'ventes.voir', 'ventes.creer', 'ventes.modifier',
+            'rapport_ventes.voir',
+            'annulations.voir', 'annulations.demander',
+            'mouvements.voir', 'mouvements.creer',
+            'tableau_de_bord.voir',
+            'utilisateurs.voir.soi', 'utilisateurs.editer.soi', 'utilisateurs.reinitialiser.soi',
+            'consommation.saisir',
+        ];
+        $permsToAssign = Permission::whereIn('name', $caissePerms)->get();
+        $caisse->syncPermissions($permsToAssign);
+    }
+
+    return '✅ Permissions corrigées! Rechargez la page et vous verrez "Rapport ventes" et "Annulations".';
+});
 
 // POS sale route (protégée)
 Route::post('/sales', [SalesController::class, 'store'])->name('sales.store')->middleware('auth');
